@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.aurevix.fashionpos'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.aurevix.fashionpos.standalone'
+        minSdk 26
+        targetSdk 34
+        versionCode 7
+        versionName '1.5.1-compact-receipt-test'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+tasks.named('preBuild').configure {
+    doFirst {
+        if (!file('src/main/assets/developer.properties').isFile()) {
+            throw new GradleException('Run configure-developer.ps1 first.')
+        }
+    }
+}
+
+dependencies { implementation "com.journeyapps:zxing-android-embedded:4.3.0" }
