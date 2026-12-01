@@ -45,3 +45,6 @@ Uses original CSS light/dark surface, border and text colors, 216px sidebar, act
 - No database schema or native Bluetooth/printing changes in V8. Version 1.8.0+8.
 - Build via existing GitHub workflow. Compilation and device layout testing have not been performed here.
 - Suggested checks: 320/360/390 logical pixel phones, 600/800/1024 tablet portrait/landscape, keyboard open, large text, light/dark theme, checkout with many items and long names.
+
+## Java 21 build fix
+GitHub Actions uses Temurin JDK 21 and pins Flutter 3.50.1 (the version in the reported build log). Flutter is explicitly configured to use JAVA_HOME. Lint remains enabled. Local builds should use JDK 21 and `flutter config --jdk-dir="<JDK 21 path>"`. APK build not verified here.

@@ -8,15 +8,19 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.50.1'
       - name: Build APK
         env:
           POS_DEVELOPER_PASSWORD: ${{ secrets.POS_DEVELOPER_PASSWORD }}
         run: |
           test -n "$POS_DEVELOPER_PASSWORD"
+          flutter config --jdk-dir="$JAVA_HOME"
+          java -version
+          flutter doctor -v
           python3 build.py
       - uses: actions/upload-artifact@v4
         with:
