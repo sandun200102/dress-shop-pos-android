@@ -1,47 +1,47 @@
-# Aurevix Fashion POS — Android standalone core (1.0.0)
-Native Android project, Java + Android SQLiteOpenHelper, no Windows server or network permission. Separate application ID (`com.aurevix.fashionpos.standalone`) from the earlier LAN client. Data is private to this installation, not synced. Minimum Android 8, compile SDK 35. No database installation required.
+# Aurevix Fashion POS standalone V3
+Offline Flutter / SQLite source. No PC or server at runtime. Run `python build.py` or use GitHub Actions workflow with repository secret POS_DEVELOPER_PASSWORD (12+ characters). The workflow generates the Android project and builds an APK. No APK or successful Flutter compilation is claimed.
 
-## Build on Windows
-1. Install Android Studio with SDK Platform 35 and Build Tools 35. Use Java 17 or Android Studio JBR. Initial downloads require internet.
-2. Extract ZIP and run in PowerShell from this folder:
-```
-powershell -ExecutionPolicy Bypass -File .\configure-developer.ps1
-powershell -ExecutionPolicy Bypass -File .\build-android.ps1
-```
-The first script generates a salted PBKDF2-HMAC-SHA1 (200,000 iterations) developer verifier asset, not a plaintext password. Keep the source and verifier private. Use a strong developer password. The second script downloads Gradle 8.9 with checksum verification if necessary and builds a debug APK at `release-android\Aurevix-Fashion-POS-Standalone-debug.apk`. If the SDK is elsewhere, add `-SdkPath 'C:\path\to\Sdk'`. For client distribution use a signed release and retain its signing key.
+V3 extends V2 with classic Bluetooth, raw TCP LAN and USB printer-class bulk ESC/POS output, receipt shop contact fields, developer-verified light/dark accent settings, and monthly/daily salary calculations using attendance overtime and advance deductions. USB requires OTG and Android permission; LAN requires local network. Scanner support is paired classic SPP with reconnect and Android-managed HID plus phone camera. V2 local modules, returns, permissions and backup are retained. Original desktop source remains in reference/original-pos.zip.
 
-## Test sequence
-- Start with a new installation, enter configured developer password, username, matching passwords (10–128 chars). Sign in using that account.
-- Add product with eight-digit generated barcode. Receive stock twice with different purchase costs. Scan/enter barcode (keyboard scanner must send Enter), sell across both batches, and check sales history and FIFO gross profit.
-- Switch off Wi-Fi and mobile data and repeat. Rotate device; billing uses a two-column layout at widths of at least 720 dp, single column otherwise. Navigation is through the menu.
-- Export database backup through Android document picker. The live DB is in private app storage. Uninstall/clear app data removes it; keep external backups. Backup files contain confidential account and business information. Export is manual; no restore UI or automatic scheduling yet.
+Known limitations: Flutter UI approximates original theme, not exact original React design. Receipt width setting is stored but exact 58/80mm layout and logo rasterization are not implemented. Exchanges remain separate return and sale operations, no atomic exchange. No WhatsApp report sharing, split payments, product images or full original feature parity. Backup is unencrypted. USB vendor-specific devices and BLE scanners are unsupported. No device or compilation tests performed; Python scripts syntax checked only. Do not use as production POS until validated.
 
-## Scope and limitations
-This is a new native core implementation, not full feature parity with the Electron app. Implemented in source: first-run activation, one super-admin account, local login, product creation, stock receipts (single product GRN), FIFO costing, cash/card/split exact payments, receipt viewing/sharing, sales history, dashboard, light/dark mode, developer-gated shop name/contact and database path, manual SQLite export. No direct Bluetooth/Wi-Fi label/receipt printing, cash drawer, camera scanning, payroll, returns, detailed reports, multiple user permissions, automatic or Aiven backup, restore, logo upload, or gradient customization. Windows DB schema and password hashes differ; no direct import. Separate devices do not synchronize.
+## V4 additions
+- Split cash/card/bank payments validated against total and stored with sales.
+- Local product photo (tap inventory thumbnail) and shop logo (Shop Settings).
+- ESC/POS raster logo, bold shop name and 32/48-column receipt, reprint from Sales.
+- Invoice and salary report text-file sharing via Android share sheet (WhatsApp if installed).
+- Cash-only exchange records return and replacement in one SQLite transaction; accounting records gross replacement and separate refund, not a dedicated linked exchange receipt.
+- Existing database columns migrated without deleting existing records.
 
-Validation: SQLite schema and basic integrity constraints checked with Python SQLite. Android SDK/Gradle were unavailable in authoring environment; Java build, APK installation, runtime, UI, device scanners and full transaction workflow are unverified. No compiled APK included. This is a development/testing source package, not production-ready.
+V4 is not compiled in this environment. Original React layout is not fully reproduced; report sharing is text rather than styled PDF/image, and report header/footer color settings are not implemented. Printer raster and paper-width behavior depend on hardware. Existing V3 limitations remain unless explicitly addressed above. Back up V3 before installing.
 
-## Version 1.1.0 testing extension (supersedes the earlier scope section)
-Added source implementation for paired Bluetooth Classic SPP and Wi-Fi TCP ESC/POS receipt printing, eight-digit CODE128 bulk labels (1–100), cash drawer pulse on cash-inclusive Save & Print and manual test, ZXing camera scanning, local daily snapshots (on startup/resume and once per minute while activity is alive), developer-gated same-version restore with pre-restore backup, original logo upload, light/dark button gradient hex settings, cashier/admin access separation, employee attendance and overtime/advance tracking, estimated monthly salary and Android Print Framework A5 sales/GRN/salary reports. Automatic snapshots are private app files and do not survive uninstall. Export separately. Report printing requires an Android print service or Save as PDF. Bluetooth must be paired first. No BLE support. Printer protocol and voltage compatibility must be verified before connecting drawer. Receipt text uses ASCII; non-ASCII text may not print correctly. Local print submission does not guarantee paper output.
+## V5 additions (source update, not compiled here)
+- A5 PDF invoice, salary and GRN reports with logo and developer-selected header/footer colors. Android share sheet allows WhatsApp if installed. PDF uses built-in fonts, so non-Latin text needs additional font support.
+- Light/dark gradient endpoint palettes, wider checkout two-column layout (760 logical pixels), original purple CSS palette reference retained.
+- Per-module printer addresses, paper width and feed lines; barcode height in dots. Addresses entered manually; global device picker remains. Label width is not independently adjustable in millimeters.
+- Exchange confirmation includes immediate PDF/thermal receipt option; exchange-specific receipt is not separately persisted for reprinting.
+- Automatic rotating private JSON snapshots every 15 minutes while owner signed in (not background scheduling); manual export/restore still available. Private snapshots cannot yet be selected directly in restore UI. Keep external backups.
+- Original React UI is not fully reproduced; image-format sharing is not included. Hardware and V5 build have not been tested. V4 source is retained as the baseline.
 
-Not implemented: Aiven cloud backup, returns/exchanges, configurable granular permissions, finalized payroll/payment tracking, report color editing, separate label printer settings, full theme builder, Windows database import. Daily snapshots run only while app process is active; no OS background scheduling. Restore supports schema version 2 only. This is experimental source, not an APK, and no Android compile/runtime or hardware tests have been performed. The camera dependency requires internet during initial Gradle build. Test using disposable data, not a live shop database.
+## V6 (1.6.0+6)
+- Tablet sidebar using original React purple palette; phone drawer and responsive checkout retained. Not a pixel-identical port.
+- Searchable checkout catalog, batches of 40 visible products, incremental stock refresh following successful checkout.
+- Select paired Bluetooth/USB device per printer module or manually enter LAN address. Bluetooth printers reconnect on each print job, not a continuous connection. Pair in Android Settings first; refresh after permission grant. Device list includes paired devices, not a hardware-filtered discovery list.
+- Checkout profile test receipt and drawer-only ESC/POS pulse.
+- Label width/height/margin/default copies; ESC/POS dot/feed approximation at 203 dpi, not gap-sensor calibration.
+- PDF or paginated PNG report sharing through Android share sheet; PNG uses text and configured report colors.
+- Automatic backup history and confirmed transactional restore; unchanged foreground-only backup cadence.
+- Same database and package ID; back up before installing. Existing APK signing key must match for in-place update.
+- Flutter build and hardware behavior not verified in this environment. GitHub workflow retained.
 
-## 1.2.0 testing update
-- Returns & Exchanges (admin only): find original receipt, select one line, enter quantity and optional replacement barcode/quantity. Confirm cash/card settlement difference manually. Restocks only resellable returns; the original sale remains intact. A replacement creates a linked sale. Return cost is allocated from the original line's aggregate FIFO cost (not exact original lot attribution); partial returns cannot exceed quantity sold. Dashboard and Sales report deduct return credits and dashboard reverses allocated cost.
-- Barcode Scanner: pair a Bluetooth HID keyboard-mode scanner in Android Bluetooth Settings, then select its connected input device from Barcode Scanner > Select connected scanner. Enable Enter suffix on the scanner. Selected input device is saved and its scan adds a product directly in Billing, even if another field is focused. Connected keyboards can also appear in the list. Bluetooth SPP-only/BLE proprietary scanner protocols are not supported. Camera scan remains available.
-- SQLite schema v3 migration preserves v2 data. Restore supports v2 and v3 backups. Back up before upgrading. Aiven backup remains unimplemented.
-- Source-only testing release: Android SDK is unavailable in the creation environment; compile and test on hardware before live use.
+## V7 React-inspired visual update
+Uses original CSS light/dark surface, border and text colors, 216px sidebar, active navigation stripe, module icons, responsive catalog tiles, current-sale panel, metric cards and split authentication shell. V6 database and native integrations unchanged. Not a pixel-identical port: native Flutter typography and module-specific forms differ, and the original React charts and other interface components are not fully reproduced. No Flutter compilation or visual comparison performed in this environment.
 
-## Version 1.3.0-test — per-user permissions
-Sign in with the original Super Admin account, open User Management, create a user or edit an existing user, tick the required modules (including Returns & Exchanges), then Save. Reports have individual Sales, GRN and Salary permissions. Clear all denies operational modules; Select all grants all operational permissions. Database Backup exposes a full database copy including account hashes; grant it only to trusted users. Developer Settings and User Management remain original Super Admin-only; the developer password is still required for Developer Settings. Existing cashiers retain their previous defaults until saved explicitly. Existing legacy admins retain operational access until edited. Database schema upgrades to v4; do not uninstall or delete data. APK compilation/device tests not performed in this environment. Aiven cloud backup remains unimplemented.
-
-## 1.4.0 local testing update
-No Aiven/cloud database or live Windows synchronization. Local SQLite schema version 5 adds operational ledger, payroll paid records, customer receipt-linked loyalty points, daily settlements and activity records. New pages have individually assignable permissions. Label printer destination can be configured separately from receipts; use the paired Bluetooth MAC or Wi-Fi IP and TCP port. Developer settings add report header/footer hex colors and light/dark background, text and card colors alongside existing button gradients.
-
-Payroll is a monthly basic calculation plus overtime less advances, with a one-time paid record per employee/month. Daily settlement measures net recorded cash/card movements; enter actual net movements, not opening float or closing cash balance. Record any external salary payout or GRN payment in the ledger manually without double-counting. Loyalty awards one point per Rs.100 of eligible net receipt value; returns reduce points, exchange replacement receipts are excluded. No reward redemption yet. Audit records cover login, new checkout, returns/exchanges, permission changes and new modules; not a complete tamper-resistant audit trail. Separate label printer settings accept manually entered MAC/IP. No background backup while app is closed; existing daily local backup and manual export/restore remain. No cross-device synchronization. Android compile and device tests not performed. Back up existing data before installing and use sample data first.
-
-## V1.5.0 receipt layout
-Printer Settings → Receipt paper width: select 58 mm (32 columns, 384 dots) or 80 mm (48 columns, 576 dots), then save printer settings. This assumes typical 203 dpi ESC/POS printers using Font A. Receipt printing uses the existing Bluetooth/Wi-Fi path, with a centered monochrome raster of the saved shop logo, bold shop name, contact details, receipt ID, date/time, cashier, aligned item amounts, totals, cash/card and balance, and Aurevix footer. Original screen logo is unchanged. Receipt preview/share use the same text layout; logo is printed only on direct thermal output. For new checkout, Cash amount is the applied payment, Card amount is the remainder, and optional Cash received is the actual tender. Change is tender minus applied cash. Existing sales have no recorded tender/cashier and are not invented. Discount is zero because this version has no discount engine. Receipt text uses ASCII for printer compatibility. Schema v6 adds receipt_details without changing existing sales. Back up before updating. Physical printer and Android APK compilation not verified here.
-
-## V1.5.1 compact receipt
-Both 58 and 80 mm use one date/time row, no cashier row, fewer dividers, smaller logo (maximum 96 dots high), 24-dot ESC/POS line spacing and two trailing feeds. Items share a line when they fit; otherwise names and amounts wrap as before. Zero discount and duplicate subtotal are omitted because discount is not implemented. Cash-only payment type, mixed payment allocations, recorded tender and change remain visible. The same text model supplies preview and sharing. No schema change. Printer-specific feed and physical output remain unverified.
+## V8 responsive UI update
+- Width-based navigation: persistent sidebar at >=1000 logical pixels with sufficient height; drawer otherwise.
+- Checkout uses side-by-side catalog/cart when content width is >=760; compact layout has a persistent cart jump button and back-to-products link.
+- Adaptive product and dashboard grids; larger card heights for increased text scale; compact action cards for inventory, sales and returns.
+- Scrollable forms/content, keyboard dismissal on drag, per-page scroll storage, content max width on large tablets.
+- No database schema or native Bluetooth/printing changes in V8. Version 1.8.0+8.
+- Build via existing GitHub workflow. Compilation and device layout testing have not been performed here.
+- Suggested checks: 320/360/390 logical pixel phones, 600/800/1024 tablet portrait/landscape, keyboard open, large text, light/dark theme, checkout with many items and long names.
